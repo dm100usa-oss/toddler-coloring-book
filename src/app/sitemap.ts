@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { activeLangs, isContentLang } from "@/data/dictionaries";
 import { stages } from "@/data/stages";
 import { guides } from "@/data/guides";
@@ -81,6 +83,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
      бесплатно", и запрос этот набирают чаще, чем ищут книгу. */
   for (const p of freePages) {
     out.push({ url: SITE_URL + p.path, lastModified, priority: 0.8 });
+  }
+
+  /* Файлы раскрасок для печати (PDF).
+
+     Добавлены 16.12.2026. В этот день у файлов исправлены свойства,
+     которые поисковик показывает в выдаче: название, описание, язык.
+     Без строки в карте поисковик узнает об исправлении, только когда
+     сам случайно зайдет на файл, а это может занять месяцы. Список
+     берется из папки при сборке сайта, поэтому новый файл, положенный
+     в public/printables, попадет в карту сам. Дату меняем здесь, когда
+     файлы снова правятся. */
+  const printablesUpdated = new Date("2026-12-16");
+  const printables = readdirSync(join(process.cwd(), "public", "printables"))
+    .filter((name) => name.endsWith(".pdf"))
+    .sort();
+  for (const name of printables) {
+    out.push({ url: `${SITE_URL}/printables/${name}`, lastModified: printablesUpdated, priority: 0.5 });
   }
 
   return out;
